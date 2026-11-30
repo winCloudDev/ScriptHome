@@ -1,0 +1,44 @@
+name: Build Geode Android Mod (32-bit & 64-bit)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Android (arm64-v8a & armeabi-v7a)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Geode SDK & Android NDK
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          sdk: v4.0.0 # sesuaikan jika memakai beta.3 / v6.0.0-beta.3
+          platform: android64
+          build: false
+
+      - name: Build Android 64-bit (arm64-v8a)
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          platform: android64
+          output: ${{ github.workspace }}/build-android64
+
+      - name: Build Android 32-bit (armeabi-v7a)
+        uses: actions/build-geode-mod@main
+        with:
+          platform: android32
+          output: ${{ github.workspace }}/build-android32
+
+      - name: Upload .geode & .so Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gd-ai-lab-android-32-64
+          path: |
+            build-android64/*.geode
+            build-android64/*.so
+            build-android32/*.geode
+            build-android32/*.so
+            
